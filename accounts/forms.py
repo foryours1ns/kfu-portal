@@ -61,6 +61,16 @@ class LoginForm(AuthenticationForm):
         super().__init__(*args, **kwargs)
         self.fields['username'].label = 'Логин'
 
+    def clean_username(self):
+        """Подбираем логин без учёта регистра — так же, как при регистрации."""
+        username = self.cleaned_data['username']
+        matched = (
+            User.objects.filter(username__iexact=username)
+            .values_list('username', flat=True)
+            .first()
+        )
+        return matched or username
+
 
 MAX_AVATAR_SIZE = 5 * 1024 * 1024  # 5 МБ
 

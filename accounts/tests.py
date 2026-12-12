@@ -109,6 +109,14 @@ class LoginLogoutTests(TestCase):
         })
         self.assertRedirects(response, reverse('core:home'))
 
+    def test_login_is_case_insensitive(self):
+        response = self.client.post(reverse('accounts:login'), {
+            'username': 'StUdEnT',
+            'password': 'Zachet#2026ok',
+        })
+        self.assertRedirects(response, reverse('core:home'))
+        self.assertIn('_auth_user_id', self.client.session)
+
     def test_login_with_wrong_password(self):
         response = self.client.post(reverse('accounts:login'), {
             'username': 'student',
@@ -277,6 +285,30 @@ class ProfileTests(TestCase):
                 self.user.refresh_from_db()
                 self.assertTrue(bool(self.user.avatar))
                 self.assertContains(response, self.user.avatar.url)
+                first_avatar_name = self.user.avatar.name
+
+                # Загрузка нового аватара удаляет предыдущий файл с диска
+                buf2 = io.BytesIO()
+                Image.new('RGB', (32, 32), color=(34, 34, 34)).save(buf2, format='PNG')
+                second_avatar = SimpleUploadedFile(
+                    'avatar2.png',
+                    buf2.getvalue(),
+                    content_type='image/png',
+                )
+                self.client.post(
+                    self.profile_url,
+                    {
+                        'avatar': second_avatar,
+                        'display_name': 'Айдар',
+                        'faculty': '',
+                        'telegram': '',
+                        'bio': '',
+                    },
+                )
+                self.user.refresh_from_db()
+                self.assertNotEqual(self.user.avatar.name, first_avatar_name)
+                self.assertFalse(self.user.avatar.storage.exists(first_avatar_name))
+                self.assertTrue(self.user.avatar.storage.exists(self.user.avatar.name))
 
                 # Удаление аватара кнопкой-ссылкой «Удалить текущий аватар»
                 self.client.post(

@@ -49,9 +49,16 @@ def profile_detail(request, username):
                 profile_user.save(update_fields=['avatar'])
             messages.success(request, 'Профиль обновлён')
             return redirect(profile_user.get_absolute_url())
+        old_avatar_name = profile_user.avatar.name if profile_user.avatar else ''
         form = ProfileForm(request.POST, request.FILES, instance=profile_user)
         if form.is_valid():
             form.save()
+            if (
+                old_avatar_name
+                and 'avatar' in form.changed_data
+                and profile_user.avatar.name != old_avatar_name
+            ):
+                profile_user.avatar.storage.delete(old_avatar_name)
             messages.success(request, 'Профиль обновлён')
             return redirect(profile_user.get_absolute_url())
     else:
