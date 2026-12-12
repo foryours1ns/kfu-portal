@@ -10,6 +10,49 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    var fileInput = document.getElementById('id_image');
+    var fileBtn = document.getElementById('meme-file-btn');
+    var previewBox = document.getElementById('meme-preview');
+    var previewImg = document.getElementById('meme-preview-img');
+    var previewClear = document.getElementById('meme-preview-clear');
+    var previewUrl = null;
+
+    function resetPreview() {
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+        if (previewImg) {
+            previewImg.removeAttribute('src');
+        }
+        if (previewBox) {
+            previewBox.hidden = true;
+        }
+        if (fileBtn) {
+            fileBtn.hidden = false;
+        }
+    }
+
+    if (fileInput && previewBox && previewImg && previewClear) {
+        fileInput.addEventListener('change', function () {
+            resetPreview();
+            var file = fileInput.files && fileInput.files[0];
+            if (file && file.type && file.type.indexOf('image/') === 0) {
+                previewUrl = URL.createObjectURL(file);
+                previewImg.src = previewUrl;
+                previewBox.hidden = false;
+                if (fileBtn) {
+                    fileBtn.hidden = true;
+                }
+            }
+        });
+
+        previewClear.addEventListener('click', function () {
+            fileInput.value = '';
+            resetPreview();
+        });
+    }
+
     var commentToggles = document.querySelectorAll('[data-comments-toggle]');
     commentToggles.forEach(function (btn) {
         var box = document.getElementById(btn.dataset.commentsToggle);

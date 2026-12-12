@@ -37,7 +37,24 @@
     {% for field in form %}
     <div class="field">
         <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {% if field.name == 'image' %}
+        <div class="visually-hidden">{{ field }}</div>
+        <label for="{{ field.id_for_label }}" class="chip meme-file-btn" id="meme-file-btn">
+            Выбрать картинку
+        </label>
+        <div class="meme-preview" id="meme-preview" hidden>
+            <img class="meme-preview-img" id="meme-preview-img" alt="Предпросмотр">
+            <button type="button" class="meme-preview-clear" id="meme-preview-clear"
+                    aria-label="Убрать выбранную картинку" title="Убрать картинку">
+                <svg width="10" height="10" viewBox="0 0 14 14" fill="none" stroke="currentColor"
+                     stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/>
+                </svg>
+            </button>
+        </div>
+        {% else %}
         {{ field }}
+        {% endif %}
         {% for error in field.errors %}
         <p class="field-error">{{ error }}</p>
         {% endfor %}

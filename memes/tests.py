@@ -138,6 +138,12 @@ class MemeUploadTests(TempMediaMixin, TestCase):
         self.assertIn(reverse('accounts:login'), response['Location'])
         self.assertFalse(Meme.objects.exists())
 
+    def test_upload_form_contains_image_preview_and_clear_button(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('memes:list'))
+        self.assertContains(response, 'id="meme-preview"')
+        self.assertContains(response, 'id="meme-preview-clear"')
+
     def test_authenticated_user_upload_goes_to_moderation(self):
         self.client.force_login(self.user)
         response = self.client.post(
